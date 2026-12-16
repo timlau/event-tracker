@@ -1,24 +1,24 @@
 # Event Tracker
 
-A small multiplatform desktop app for tracking events like **concerts**, **headaches**, or any custom category. It lets you record when something happened, browse history in a category tree, and see stats like total count and frequency.
+A small multiplatform desktop app for tracking events like **concerts**, **headaches**, or any custom category. It lets you record when something happened, browse history in a category tree, and see counts and frequency per category.
 
-Built with **Python + Qt Quick (QML, Material style) via PySide6** and stores data locally in a SQLite database. Works on **Linux** and **Windows**.
+Built with **Python + Qt Quick (QML, Material style) via PySide6** and stores data locally in a SQLite database. Works on **Linux** (including live **Omarchy** theming with a **Tokyo Night** fallback), **Windows**, and **macOS**.
 
 ## Features
 
-- Modern Material-styled UI with icon buttons (Lucide icons)
-- **Add / edit events in a dialog** (no inline form)
+- Material-styled UI following Omarchy's active theme live (falling back to Tokyo Night when not running on Omarchy)
+- **Add / edit events in a dialog**
   - Pick an existing **main category** and optional **sub-category**
-  - Date/time/notes fields
-- **Category manager dialog** (separate)
-  - Add, rename, delete main categories and sub-categories
+  - Date/time/notes fields with a quick "set to now" button
+- **Tree-based category manager dialog**
+  - View main categories and sub-categories in a collapsible tree with event counts
+  - Add main categories, add sub-categories via `+`, rename inline via `pencil`, and delete unused categories via `trash`
 - **Categories stored in separate tables with IDs** (`main_categories`, `sub_categories`)
   - Events reference category IDs, so renaming a category updates everywhere automatically
-- **Tree view** organized by main category → sub-category → event entries
+- **Event tree view** organized by main category → sub-category → event entries
   - Per-category and per-sub-category **Times** and **Frequency (avg days)**
   - Expand/collapse + expand all / collapse all
 - Filter by main/sub category and search notes/category
-- Stats for the current filter (count, frequency, date span)
 - Local SQLite storage (per-user data directory)
 - Automatic migration from the previous text-category schema
 
@@ -51,6 +51,12 @@ To sync dependencies without running:
 uv sync
 ```
 
+## Tests
+
+```bash
+uv run python -m unittest discover -s tests -v
+```
+
 ## Data location
 
 Events are stored in a local SQLite database:
@@ -63,11 +69,17 @@ The app starts with **no categories out of the box**. Create your own in the cat
 
 ## Project structure
 
-```
+```text
 event_tracker/
-├── main.py          # Python backend (SQLite + Qt model/slots)
-├── Main.qml         # QML UI (Material design)
-├── icons/           # Lucide SVG icons used by the UI
+├── main.py          # Application entrypoint
+├── backend.py       # QML backend (CRUD, filters, tree building)
+├── db.py            # SQLite connection, schema, and migration
+├── models.py        # Qt list/tree models
+├── theme.py         # Omarchy live theme watcher + Tokyo Night fallback
+├── Main.qml         # Main window UI (Material style)
+├── qml/             # Reusable QML dialogs
+├── icons/           # SVG icons used by the UI
+├── tests/           # Unit & offscreen QML tests
 ├── pyproject.toml   # uv/project dependencies
 ├── uv.lock          # locked dependencies
 └── README.md
