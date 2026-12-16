@@ -30,6 +30,8 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 
+from theme import Theme
+
 APP_NAME = "EventTracker"
 # No default categories out of the box.
 DEFAULT_CATEGORIES: dict[str, list[str]] = {}
@@ -1049,16 +1051,16 @@ class Backend(QObject):
 def main() -> int:
     # Use Material style
     os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Material")
-    os.environ.setdefault("QT_QUICK_CONTROLS_MATERIAL_THEME", "Light")
-    os.environ.setdefault("QT_QUICK_CONTROLS_MATERIAL_ACCENT", "Teal")
 
     app = QGuiApplication(sys.argv)
     app.setOrganizationName("EventTracker")
     app.setApplicationName("Event Tracker")
 
     backend = Backend()
+    theme = Theme()
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("backend", backend)
+    engine.rootContext().setContextProperty("theme", theme)
     # Expose the app dir so QML can resolve icon paths reliably
     app_dir = Path(__file__).resolve().parent
     engine.rootContext().setContextProperty("appDir", str(app_dir))
@@ -1071,6 +1073,7 @@ def main() -> int:
         return 1
 
     exit_code = app.exec()
+    del engine
     backend.close()
     return exit_code
 

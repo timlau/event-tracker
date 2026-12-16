@@ -9,11 +9,13 @@ ApplicationWindow {
     height: 820
     visible: true
     title: "Event Tracker"
-    color: "#f6f7fb"
+    color: theme.windowBackground
 
-    Material.theme: Material.Light
-    Material.accent: Material.Teal
-    Material.primary: Material.Teal
+    Material.theme: theme.light ? Material.Light : Material.Dark
+    Material.accent: theme.accent
+    Material.primary: theme.accent
+    Material.background: theme.surfaceBackground
+    Material.foreground: theme.textPrimary
 
     property int editingEventId: -1
     property int selectedMainId: 0
@@ -97,8 +99,8 @@ ApplicationWindow {
     }
 
     header: ToolBar {
-        Material.background: Material.Teal
-        Material.foreground: "white"
+        Material.background: theme.accent
+        Material.foreground: theme.accentForeground
         padding: 6
         RowLayout {
             anchors.fill: parent
@@ -106,23 +108,25 @@ ApplicationWindow {
 
             ToolButton {
                 icon.source: iconUrl("list-tree")
-                icon.color: "white"
-                enabled: false
-                opacity: 1.0
+                icon.color: theme.accentForeground
+                hoverEnabled: false
+                focusPolicy: Qt.NoFocus
+                background: Item {}
             }
 
             Label {
                 text: "Event Tracker"
                 font.pixelSize: 20
                 font.bold: true
-                color: "white"
+                color: theme.accentForeground
             }
 
             Item { Layout.fillWidth: true }
 
             Label {
                 text: backend.summary
-                color: "#e6fffb"
+                color: theme.accentForeground
+                opacity: 0.85
                 font.pixelSize: 13
                 elide: Text.ElideRight
                 Layout.maximumWidth: 420
@@ -131,14 +135,14 @@ ApplicationWindow {
             ToolButton {
                 id: addBtn
                 icon.source: iconUrl("plus")
-                icon.color: "white"
+                icon.color: theme.accentForeground
                 onClicked: openAddDialog()
                 ToolTip.visible: hovered
                 ToolTip.text: "Add event"
             }
             ToolButton {
                 icon.source: iconUrl("settings-2")
-                icon.color: "white"
+                icon.color: theme.accentForeground
                 onClicked: {
                     categoryDialog.refreshLists()
                     categoryDialog.open()
@@ -148,7 +152,7 @@ ApplicationWindow {
             }
             ToolButton {
                 icon.source: iconUrl("x")
-                icon.color: "white"
+                icon.color: theme.accentForeground
                 onClicked: window.close()
                 ToolTip.visible: hovered
                 ToolTip.text: "Close"
@@ -166,29 +170,39 @@ ApplicationWindow {
             Layout.fillWidth: true
             padding: 14
             Material.elevation: 1
-            background: Rectangle { color: "white"; radius: 12 }
+            background: Rectangle {
+                color: theme.surfaceBackground
+                radius: 12
+                border.color: theme.borderColor
+                border.width: 1
+            }
 
             RowLayout {
                 anchors.fill: parent
                 spacing: 12
                 Rectangle {
                     width: 36; height: 36; radius: 18
-                    color: "#e0f2f1"
-                    Image {
+                    color: theme.accentTint
+                    ToolButton {
                         anchors.centerIn: parent
-                        source: iconUrl("calendar")
-                        width: 18; height: 18
-                        sourceSize: Qt.size(18,18)
+                        width: 36; height: 36
+                        padding: 0
+                        hoverEnabled: false
+                        focusPolicy: Qt.NoFocus
+                        background: Item {}
+                        icon.source: iconUrl("calendar")
+                        icon.color: theme.accent
+                        icon.width: 18; icon.height: 18
                     }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Label { text: "Overview"; font.pixelSize: 12; color: "#6b7280" }
+                    Label { text: "Overview"; font.pixelSize: 12; color: theme.textMuted }
                     Label {
                         text: backend.stats
                         font.pixelSize: 14
-                        color: "#1f2937"
+                        color: theme.textPrimary
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -202,7 +216,12 @@ ApplicationWindow {
             Layout.fillHeight: true
             padding: 14
             Material.elevation: 1
-            background: Rectangle { color: "white"; radius: 12 }
+            background: Rectangle {
+                color: theme.surfaceBackground
+                radius: 12
+                border.color: theme.borderColor
+                border.width: 1
+            }
 
             ColumnLayout {
                 anchors.fill: parent
@@ -213,7 +232,16 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     spacing: 8
 
-                    Image { source: iconUrl("sliders-horizontal"); width: 18; height: 18; sourceSize: Qt.size(18,18); opacity: 0.6 }
+                    ToolButton {
+                        implicitWidth: 22; implicitHeight: 22
+                        padding: 0
+                        hoverEnabled: false
+                        focusPolicy: Qt.NoFocus
+                        background: Item {}
+                        icon.source: iconUrl("sliders-horizontal")
+                        icon.color: theme.textMuted
+                        icon.width: 18; icon.height: 18
+                    }
 
                     ComboBox {
                         id: filterMainCombo
@@ -261,14 +289,14 @@ ApplicationWindow {
 
                     ToolButton {
                         icon.source: iconUrl("search")
-                        icon.color: "#374151"
+                        icon.color: theme.textSecondary
                         onClicked: backend.searchText = searchField.text
                         ToolTip.visible: hovered
                         ToolTip.text: "Apply search"
                     }
                     ToolButton {
                         icon.source: iconUrl("x")
-                        icon.color: "#6b7280"
+                        icon.color: theme.textMuted
                         onClicked: {
                             searchField.text = ""
                             filterMainCombo.currentIndex = 0
@@ -281,25 +309,25 @@ ApplicationWindow {
                         ToolTip.text: "Clear filters"
                     }
 
-                    Rectangle { width: 1; height: 28; color: "#e5e7eb" }
+                    Rectangle { width: 1; height: 28; color: theme.dividerColor }
 
                     ToolButton {
                         icon.source: iconUrl("expand")
-                        icon.color: "#374151"
+                        icon.color: theme.textSecondary
                         onClicked: backend.expandAll()
                         ToolTip.visible: hovered
                         ToolTip.text: "Expand all"
                     }
                     ToolButton {
                         icon.source: iconUrl("minimize-2")
-                        icon.color: "#374151"
+                        icon.color: theme.textSecondary
                         onClicked: backend.collapseAll()
                         ToolTip.visible: hovered
                         ToolTip.text: "Collapse all"
                     }
                 }
 
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#eef0f3" }
+                Rectangle { Layout.fillWidth: true; height: 1; color: theme.dividerColor }
 
                 // Header
                 RowLayout {
@@ -307,10 +335,10 @@ ApplicationWindow {
                     Layout.leftMargin: 8
                     Layout.rightMargin: 8
                     spacing: 8
-                    Label { text: "Category / Event"; font.pixelSize: 12; font.bold: true; color: "#6b7280"; Layout.preferredWidth: 380 }
-                    Label { text: "Times"; font.pixelSize: 12; font.bold: true; color: "#6b7280"; Layout.preferredWidth: 70; horizontalAlignment: Text.AlignHCenter }
-                    Label { text: "Frequency"; font.pixelSize: 12; font.bold: true; color: "#6b7280"; Layout.preferredWidth: 220 }
-                    Label { text: "Notes"; font.pixelSize: 12; font.bold: true; color: "#6b7280"; Layout.fillWidth: true }
+                    Label { text: "Category / Event"; font.pixelSize: 12; font.bold: true; color: theme.textMuted; Layout.preferredWidth: 380 }
+                    Label { text: "Times"; font.pixelSize: 12; font.bold: true; color: theme.textMuted; Layout.preferredWidth: 70; horizontalAlignment: Text.AlignHCenter }
+                    Label { text: "Frequency"; font.pixelSize: 12; font.bold: true; color: theme.textMuted; Layout.preferredWidth: 220 }
+                    Label { text: "Notes"; font.pixelSize: 12; font.bold: true; color: theme.textMuted; Layout.fillWidth: true }
                     Label { text: ""; Layout.preferredWidth: 96 }
                 }
 
@@ -328,10 +356,10 @@ ApplicationWindow {
                         width: ListView.view.width
                         height: model.nodeType === "event" ? 48 : 52
                         radius: 10
-                        color: model.nodeType === "main" ? "#e8f5f3"
-                             : model.nodeType === "sub" ? "#f7f8fa"
-                             : "#ffffff"
-                        border.color: model.nodeType === "main" ? "#b2dfdb" : "#eceff3"
+                        color: model.nodeType === "main" ? theme.mainRowBackground
+                             : model.nodeType === "sub" ? theme.subSurfaceBackground
+                             : theme.surfaceBackground
+                        border.color: model.nodeType === "main" ? theme.mainRowBorder : theme.borderColor
 
                         RowLayout {
                             anchors.fill: parent
@@ -348,7 +376,7 @@ ApplicationWindow {
                                 ToolButton {
                                     visible: model.hasChildren
                                     icon.source: iconUrl(model.expanded ? "chevron-down" : "chevron-right")
-                                    icon.color: "#455a64"
+                                    icon.color: theme.textSecondary
                                     icon.width: 18; icon.height: 18
                                     onClicked: backend.toggleNode(model.nodeKey)
                                     Layout.preferredWidth: 34
@@ -360,7 +388,7 @@ ApplicationWindow {
                                 Rectangle {
                                     visible: model.nodeType !== "event"
                                     width: 8; height: 8; radius: 4
-                                    color: model.nodeType === "main" ? "#00897b" : "#90a4ae"
+                                    color: model.nodeType === "main" ? theme.accent : theme.textMuted
                                 }
 
                                 Label {
@@ -369,9 +397,9 @@ ApplicationWindow {
                                           : model.label
                                     font.pixelSize: model.nodeType === "main" ? 15 : 14
                                     font.bold: model.nodeType !== "event"
-                                    color: model.nodeType === "main" ? "#134e4a"
-                                         : model.nodeType === "sub" ? "#374151"
-                                         : "#1f2937"
+                                    color: model.nodeType === "main" ? theme.mainCategoryText
+                                         : model.nodeType === "sub" ? theme.textSecondary
+                                         : theme.textPrimary
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
@@ -383,13 +411,13 @@ ApplicationWindow {
                                 horizontalAlignment: Text.AlignHCenter
                                 font.bold: model.nodeType === "main"
                                 font.pixelSize: 14
-                                color: "#111827"
+                                color: theme.textPrimary
                             }
 
                             Label {
                                 text: model.nodeType === "event" ? "" : model.frequency
                                 Layout.preferredWidth: 220
-                                color: "#607d8b"
+                                color: theme.textMuted
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
                             }
@@ -399,7 +427,7 @@ ApplicationWindow {
                                       ? model.notes
                                       : (model.nodeType === "sub" && model.subCategory.length === 0 ? "Events without a sub-category" : "")
                                 Layout.fillWidth: true
-                                color: "#6b7280"
+                                color: theme.textMuted
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
                             }
@@ -411,7 +439,7 @@ ApplicationWindow {
 
                                 ToolButton {
                                     icon.source: iconUrl("pencil")
-                                    icon.color: "#546e7a"
+                                    icon.color: theme.textSecondary
                                     icon.width: 18; icon.height: 18
                                     onClicked: {
                                         window.openEditDialog(model.eventId, model.mainCategoryId, model.subCategoryId, model.eventDate, model.eventTime, model.notes)
@@ -421,7 +449,7 @@ ApplicationWindow {
                                 }
                                 ToolButton {
                                     icon.source: iconUrl("trash")
-                                    icon.color: "#c62828"
+                                    icon.color: theme.dangerColor
                                     icon.width: 18; icon.height: 18
                                     onClicked: {
                                         confirmDeleteDialog.eventId = model.eventId
@@ -457,7 +485,7 @@ ApplicationWindow {
                         anchors.centerIn: parent
                         visible: treeView.count === 0
                         text: "No events found"
-                        color: "#9ca3af"
+                        color: theme.textMuted
                         font.pixelSize: 16
                     }
                 }
@@ -468,7 +496,7 @@ ApplicationWindow {
         Label {
             id: statusLabel
             text: "Ready"
-            color: "#78909c"
+            color: theme.textMuted
             font.pixelSize: 12
             elide: Text.ElideMiddle
             Layout.fillWidth: true
@@ -486,12 +514,17 @@ ApplicationWindow {
         padding: 20
         standardButtons: Dialog.NoButton
         Material.roundedScale: Material.MediumScale
+        Material.theme: window.Material.theme
+        Material.accent: theme.accent
+        Material.primary: theme.accent
+        Material.background: theme.surfaceBackground
+        Material.foreground: theme.textPrimary
 
         ColumnLayout {
             anchors.fill: parent
             spacing: 10
 
-            Label { text: "Main category"; color: "#607d8b"; font.pixelSize: 12 }
+            Label { text: "Main category"; color: theme.textMuted; font.pixelSize: 12 }
             ComboBox {
                 id: mainCombo
                 Layout.fillWidth: true
@@ -507,7 +540,7 @@ ApplicationWindow {
                 }
             }
 
-            Label { text: "Sub-category (optional)"; color: "#607d8b"; font.pixelSize: 12 }
+            Label { text: "Sub-category (optional)"; color: theme.textMuted; font.pixelSize: 12 }
             ComboBox {
                 id: subCombo
                 Layout.fillWidth: true
@@ -526,7 +559,7 @@ ApplicationWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    Label { text: "Date (YYYY-MM-DD)"; color: "#607d8b"; font.pixelSize: 12 }
+                    Label { text: "Date (YYYY-MM-DD)"; color: theme.textMuted; font.pixelSize: 12 }
                     TextField {
                         id: dateField
                         Layout.fillWidth: true
@@ -537,7 +570,7 @@ ApplicationWindow {
                 ColumnLayout {
                     Layout.preferredWidth: 160
                     spacing: 4
-                    Label { text: "Time (optional)"; color: "#607d8b"; font.pixelSize: 12 }
+                    Label { text: "Time (optional)"; color: theme.textMuted; font.pixelSize: 12 }
                     TextField {
                         id: timeField
                         Layout.fillWidth: true
@@ -548,7 +581,7 @@ ApplicationWindow {
                 ToolButton {
                     Layout.alignment: Qt.AlignBottom
                     icon.source: iconUrl("clock")
-                    icon.color: "#00897b"
+                    icon.color: theme.accent
                     onClicked: {
                         dateField.text = backend.currentDate()
                         timeField.text = backend.currentTime()
@@ -558,7 +591,7 @@ ApplicationWindow {
                 }
             }
 
-            Label { text: "Notes"; color: "#607d8b"; font.pixelSize: 12 }
+            Label { text: "Notes"; color: theme.textMuted; font.pixelSize: 12 }
             TextField {
                 id: notesField
                 Layout.fillWidth: true
@@ -573,14 +606,14 @@ ApplicationWindow {
 
                 ToolButton {
                     icon.source: iconUrl("x")
-                    icon.color: "#607d8b"
+                    icon.color: theme.textMuted
                     onClicked: eventDialog.close()
                     ToolTip.visible: hovered
                     ToolTip.text: "Cancel"
                 }
                 ToolButton {
                     icon.source: iconUrl("check")
-                    icon.color: "#00897b"
+                    icon.color: theme.accent
                     icon.width: 22; icon.height: 22
                     onClicked: {
                         var mainId = mainCombo.currentValue || 0
@@ -616,6 +649,11 @@ ApplicationWindow {
         padding: 20
         standardButtons: Dialog.NoButton
         Material.roundedScale: Material.MediumScale
+        Material.theme: window.Material.theme
+        Material.accent: theme.accent
+        Material.primary: theme.accent
+        Material.background: theme.surfaceBackground
+        Material.foreground: theme.textPrimary
 
         property int manageMainId: 0
         property int manageSubId: 0
@@ -657,7 +695,7 @@ ApplicationWindow {
             Label {
                 text: "Main categories and sub-categories are stored separately. Editing a name updates all linked events."
                 wrapMode: Text.WordWrap
-                color: "#607d8b"
+                color: theme.textMuted
                 font.pixelSize: 12
                 Layout.fillWidth: true
             }
@@ -667,7 +705,7 @@ ApplicationWindow {
                 title: "Main category"
                 Layout.fillWidth: true
                 padding: 12
-                background: Rectangle { color: "#fafafa"; radius: 10; border.color: "#eceff1"; y: parent.topPadding - parent.bottomPadding; width: parent.width; height: parent.height - parent.topPadding + parent.bottomPadding }
+                background: Rectangle { color: theme.subSurfaceBackground; radius: 10; border.color: theme.borderColor; y: parent.topPadding - parent.bottomPadding; width: parent.width; height: parent.height - parent.topPadding + parent.bottomPadding }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -693,7 +731,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("trash")
-                            icon.color: "#c62828"
+                            icon.color: theme.dangerColor
                             onClicked: {
                                 if (categoryDialog.manageMainId > 0) {
                                     if (backend.deleteMainCategory(categoryDialog.manageMainId)) {
@@ -721,7 +759,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("plus")
-                            icon.color: "#00897b"
+                            icon.color: theme.accent
                             onClicked: {
                                 var id = backend.addMainCategory(mainNameField.text)
                                 if (id > 0) {
@@ -737,7 +775,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("save")
-                            icon.color: "#1565c0"
+                            icon.color: theme.infoColor
                             onClicked: {
                                 if (categoryDialog.manageMainId > 0) {
                                     if (backend.renameMainCategory(categoryDialog.manageMainId, mainNameField.text)) {
@@ -759,7 +797,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 padding: 12
-                background: Rectangle { color: "#fafafa"; radius: 10; border.color: "#eceff1"; y: parent.topPadding - parent.bottomPadding; width: parent.width; height: parent.height - parent.topPadding + parent.bottomPadding }
+                background: Rectangle { color: theme.subSurfaceBackground; radius: 10; border.color: theme.borderColor; y: parent.topPadding - parent.bottomPadding; width: parent.width; height: parent.height - parent.topPadding + parent.bottomPadding }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -767,7 +805,7 @@ ApplicationWindow {
 
                     Label {
                         text: categoryDialog.manageMainId > 0 ? "Sub-categories for the selected main category" : "Select a main category first"
-                        color: "#78909c"
+                        color: theme.textMuted
                         font.pixelSize: 12
                     }
 
@@ -788,7 +826,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("trash")
-                            icon.color: "#c62828"
+                            icon.color: theme.dangerColor
                             enabled: categoryDialog.manageSubId > 0
                             onClicked: {
                                 if (categoryDialog.manageSubId > 0) {
@@ -816,7 +854,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("plus")
-                            icon.color: "#00897b"
+                            icon.color: theme.accent
                             enabled: categoryDialog.manageMainId > 0
                             onClicked: {
                                 var id = backend.addSubCategory(categoryDialog.manageMainId, subNameField.text)
@@ -836,7 +874,7 @@ ApplicationWindow {
                         }
                         ToolButton {
                             icon.source: iconUrl("save")
-                            icon.color: "#1565c0"
+                            icon.color: theme.infoColor
                             enabled: categoryDialog.manageSubId > 0
                             onClicked: {
                                 if (categoryDialog.manageSubId > 0) {
@@ -860,7 +898,7 @@ ApplicationWindow {
                 Item { Layout.fillWidth: true }
                 ToolButton {
                     icon.source: iconUrl("x")
-                    icon.color: "#607d8b"
+                    icon.color: theme.textMuted
                     onClicked: {
                         categoryDialog.close()
                         // refresh form combos/subs in case names changed
@@ -886,12 +924,18 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: Math.min(420, window.width - 40)
         padding: 20
+        Material.theme: window.Material.theme
+        Material.accent: theme.accent
+        Material.primary: theme.accent
+        Material.background: theme.surfaceBackground
+        Material.foreground: theme.textPrimary
 
         ColumnLayout {
             anchors.fill: parent
             spacing: 14
             Label {
                 text: "Delete this event?\n\n" + confirmDeleteDialog.eventLabel
+                color: theme.textPrimary
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
@@ -900,14 +944,14 @@ ApplicationWindow {
                 Item { Layout.fillWidth: true }
                 ToolButton {
                     icon.source: iconUrl("x")
-                    icon.color: "#607d8b"
+                    icon.color: theme.textMuted
                     onClicked: confirmDeleteDialog.close()
                     ToolTip.visible: hovered
                     ToolTip.text: "Cancel"
                 }
                 ToolButton {
                     icon.source: iconUrl("trash")
-                    icon.color: "#c62828"
+                    icon.color: theme.dangerColor
                     onClicked: {
                         if (confirmDeleteDialog.eventId >= 0) {
                             backend.deleteEvent(confirmDeleteDialog.eventId)
