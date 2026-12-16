@@ -1,0 +1,12 @@
+[project]
+name = "event-tracker"
+version = "0.1.0"
+description = "Multiplatform desktop event tracker (concerts, headaches, etc.) built with PySide6/QML"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.6",
+]
+
+[tool.uv]
+package = false
